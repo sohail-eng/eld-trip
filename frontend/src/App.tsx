@@ -63,122 +63,114 @@ export default function App() {
         <div className="hero__badge">ELD trip planner</div>
         <h1>Route, rests, and daily log sheets</h1>
         <p className="hero__sub">
-          Fill in the driver log–style route section, then generate the map, stops, and multi-day grids with a
-          classic four-line graph (15-minute scale).
+          Full-width steps below: set up your trip, review the map, then read the plan summary and daily log
+          grids (15-minute scale).
         </p>
       </header>
 
-      <div className="layout">
-        <aside className="sidebar" aria-label="Trip setup">
-          <div className="sidebar__sticky">
-            <div className="sidebar__top">
-              <p className="sidebar__eyebrow">Setup</p>
-              <h2 className="sidebar__title">Route &amp; log</h2>
-              <p className="sidebar__subtitle">
-                Form scrolls here; this header stays put. Pick a date, then build the plan.
-              </p>
-            </div>
-
-            <div className="sidebar__scroll">
-              <div className="panel panel--paper sidebar__panel-inner">
-                <RoutePaperForm
-                  tripDate={tripDate}
-                  setTripDate={setTripDate}
-                  current={current}
-                  setCurrent={setCurrent}
-                  pickup={pickup}
-                  setPickup={setPickup}
-                  dropoff={dropoff}
-                  setDropoff={setDropoff}
-                  cycle={cycle}
-                  setCycle={setCycle}
-                  tzOffset={tzOffset}
-                  setTzOffset={setTzOffset}
-                  carrierName={carrierName}
-                  setCarrierName={setCarrierName}
-                  mainOffice={mainOffice}
-                  setMainOffice={setMainOffice}
-                  homeTerminal={homeTerminal}
-                  setHomeTerminal={setHomeTerminal}
-                  truckNumber={truckNumber}
-                  setTruckNumber={setTruckNumber}
-                  trailerNumber={trailerNumber}
-                  setTrailerNumber={setTrailerNumber}
-                  loading={loading}
-                  error={error}
-                  onSubmit={onSubmit}
-                  result={result}
-                />
-              </div>
-            </div>
-
-            {result ? (
-              <div className="sidebar__results panel panel--paper">
-                <h3 className="sidebar__results-title">Plan summary</h3>
-                <div className="stats stats--paper stats--compact">
-                  <div>
-                    <span className="muted">Distance</span>
-                    <strong>{result.meta.distance_mi} mi</strong>
-                  </div>
-                  <div>
-                    <span className="muted">Road time</span>
-                    <strong>{result.meta.drive_time_h} h</strong>
-                  </div>
-                  <div>
-                    <span className="muted">Rolling on-duty</span>
-                    <strong>{result.hos.rolling_on_duty_hrs_end} h</strong>
-                  </div>
-                </div>
-                <div className="assumptions assumptions--paper assumptions--compact">
-                  <h4>Planning assumptions</h4>
-                  <ul>
-                    {result.meta.assumptions.map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                </div>
-                {stopsSummary.length ? (
-                  <div className="stops stops--paper stops--compact">
-                    <h4>Planned stops</h4>
-                    <ol>
-                      {stopsSummary.map((s, i) => (
-                        <li key={`${s.at}-${i}`}>
-                          <div className="stop-title">{s.note}</div>
-                          <div className="muted small">
-                            {s.duration_min} min · {new Date(s.at).toLocaleString()}
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+      <div className="page-stack">
+        <section className="page-card panel panel--paper" aria-label="Trip setup">
+          <div className="page-card__head">
+            <h2 className="page-card__title">1 · Trip setup</h2>
+            <p className="page-card__lede">Driver log–style route information and HOS inputs.</p>
           </div>
-        </aside>
+          <RoutePaperForm
+            tripDate={tripDate}
+            setTripDate={setTripDate}
+            current={current}
+            setCurrent={setCurrent}
+            pickup={pickup}
+            setPickup={setPickup}
+            dropoff={dropoff}
+            setDropoff={setDropoff}
+            cycle={cycle}
+            setCycle={setCycle}
+            tzOffset={tzOffset}
+            setTzOffset={setTzOffset}
+            carrierName={carrierName}
+            setCarrierName={setCarrierName}
+            mainOffice={mainOffice}
+            setMainOffice={setMainOffice}
+            homeTerminal={homeTerminal}
+            setHomeTerminal={setHomeTerminal}
+            truckNumber={truckNumber}
+            setTruckNumber={setTruckNumber}
+            trailerNumber={trailerNumber}
+            setTrailerNumber={setTrailerNumber}
+            loading={loading}
+            error={error}
+            onSubmit={onSubmit}
+            result={result}
+          />
+        </section>
 
-        <section className="panel panel--map layout__main">
+        <section className="page-card panel panel--map" aria-label="Route map">
           <div className="panel__head">
-            <h2>Map</h2>
+            <h2>2 · Map</h2>
             <span className="pill">OpenStreetMap · OSRM</span>
           </div>
           <RouteMap data={result} />
         </section>
-      </div>
 
-      {result ? (
-        <section className="panel panel--logs">
-          <div className="panel__head">
-            <h2>Daily log sheets</h2>
-            <span className="pill">{result.hos.daily_logs.length} day(s)</span>
-          </div>
-          <LogSheets
-            logs={result.hos.daily_logs}
-            cycleUsedHrs={result.meta.cycle_used_hrs}
-            rollingOnDutyEnd={result.hos.rolling_on_duty_hrs_end}
-          />
-        </section>
-      ) : null}
+        {result ? (
+          <section className="page-card panel panel--paper" aria-label="Plan summary">
+            <div className="panel__head panel__head--paper">
+              <h2>3 · Plan summary</h2>
+            </div>
+            <div className="stats stats--paper stats--row">
+              <div>
+                <span className="muted">Distance</span>
+                <strong>{result.meta.distance_mi} mi</strong>
+              </div>
+              <div>
+                <span className="muted">Road time</span>
+                <strong>{result.meta.drive_time_h} h</strong>
+              </div>
+              <div>
+                <span className="muted">Rolling on-duty</span>
+                <strong>{result.hos.rolling_on_duty_hrs_end} h</strong>
+              </div>
+            </div>
+            <div className="assumptions assumptions--paper assumptions--spaced">
+              <h4>Planning assumptions</h4>
+              <ul>
+                {result.meta.assumptions.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </div>
+            {stopsSummary.length ? (
+              <div className="stops stops--paper stops--spaced">
+                <h4>Planned stops</h4>
+                <ol>
+                  {stopsSummary.map((s, i) => (
+                    <li key={`${s.at}-${i}`}>
+                      <div className="stop-title">{s.note}</div>
+                      <div className="muted small">
+                        {s.duration_min} min · {new Date(s.at).toLocaleString()}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {result ? (
+          <section className="page-card panel panel--logs" aria-label="Daily log sheets">
+            <div className="panel__head">
+              <h2>4 · Daily log sheets</h2>
+              <span className="pill">{result.hos.daily_logs.length} day(s)</span>
+            </div>
+            <LogSheets
+              logs={result.hos.daily_logs}
+              cycleUsedHrs={result.meta.cycle_used_hrs}
+              rollingOnDutyEnd={result.hos.rolling_on_duty_hrs_end}
+            />
+          </section>
+        ) : null}
+      </div>
     </div>
   )
 }

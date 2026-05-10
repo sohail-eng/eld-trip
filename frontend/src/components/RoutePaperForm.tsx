@@ -74,14 +74,14 @@ export function RoutePaperForm({
         </p>
       </header>
 
-      <section className="sidebar__section">
-        <h3 className="sidebar__section-title">
-          <span className="sidebar__section-icon" aria-hidden>
+      <section className="form-stack__section">
+        <h3 className="form-stack__section-title">
+          <span className="form-stack__section-icon" aria-hidden>
             ◐
           </span>
           Trip start
         </h3>
-        <p className="sidebar__section-desc">Log date and simulation start (6:00 local on this day).</p>
+        <p className="form-stack__section-desc">Log date and simulation start (6:00 local on this day).</p>
         <label className="paper-form__field paper-form__field--full">
           <span className="paper-form__label-strong">Date</span>
           <input
@@ -95,9 +95,9 @@ export function RoutePaperForm({
         </label>
       </section>
 
-      <section className="sidebar__section">
-        <h3 className="sidebar__section-title">
-          <span className="sidebar__section-icon" aria-hidden>
+      <section className="form-stack__section">
+        <h3 className="form-stack__section-title">
+          <span className="form-stack__section-icon" aria-hidden>
             ⌖
           </span>
           Route
@@ -138,9 +138,9 @@ export function RoutePaperForm({
         </div>
       </section>
 
-      <section className="sidebar__section">
-        <h3 className="sidebar__section-title">
-          <span className="sidebar__section-icon" aria-hidden>
+      <section className="form-stack__section">
+        <h3 className="form-stack__section-title">
+          <span className="form-stack__section-icon" aria-hidden>
             ⌂
           </span>
           Carrier
@@ -175,9 +175,9 @@ export function RoutePaperForm({
         </div>
       </section>
 
-      <section className="sidebar__section">
-        <h3 className="sidebar__section-title">
-          <span className="sidebar__section-icon" aria-hidden>
+      <section className="form-stack__section">
+        <h3 className="form-stack__section-title">
+          <span className="form-stack__section-icon" aria-hidden>
             ⛟
           </span>
           Equipment &amp; mileage
@@ -219,9 +219,9 @@ export function RoutePaperForm({
         </div>
       </section>
 
-      <section className="sidebar__section">
-        <h3 className="sidebar__section-title">
-          <span className="sidebar__section-icon" aria-hidden>
+      <section className="form-stack__section">
+        <h3 className="form-stack__section-title">
+          <span className="form-stack__section-icon" aria-hidden>
             ◷
           </span>
           Hours of service
@@ -253,7 +253,7 @@ export function RoutePaperForm({
         </div>
       </section>
 
-      <div className="sidebar__actions">
+      <div className="form-stack__footer">
         <button className="paper-form__submit" type="submit" disabled={loading}>
           {loading ? 'Building route & logs…' : 'Build route & fill log grids'}
         </button>

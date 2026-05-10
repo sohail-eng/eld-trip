@@ -49,6 +49,41 @@ Set `VITE_API_URL` in `.env` to the Django origin (e.g. `http://127.0.0.1:8000`)
 
 Geocoding uses **Photon** first (Komoot), with **Nominatim** as fallback. Public OSRM may rate-limit; for production, swap in a hosted routing API with a key.
 
+## Ubuntu VPS (one command)
+
+From the repo root on the server (requires Python 3, Node 20+):
+
+```bash
+chmod +x deploy.sh
+./deploy.sh --install-deps   # optional: apt install python3-venv, etc.
+./deploy.sh https://dev-link.cloud/   # or: ./deploy.sh dev-link.cloud
+./deploy.sh stop             # stop both processes
+```
+
+**Production URLs (domain + ports):**
+
+| Service   | URL |
+| --------- | --- |
+| App (SPA) | [http://dev-link.cloud:3007](http://dev-link.cloud:3007) |
+| API       | [http://dev-link.cloud:8007](http://dev-link.cloud:8007) |
+| Health    | `curl -s http://dev-link.cloud:8007/api/health/` |
+
+Use the **domain** as the deploy host so the built frontend calls `http://dev-link.cloud:8007` and CORS matches `http://dev-link.cloud:3007`.
+
+Open **TCP 3007** and **8007** on the VPS firewall (e.g. `sudo ufw allow 3007/tcp` and `sudo ufw allow 8007/tcp`) and point **dev-link.cloud** DNS (A record) at your server IP.
+
+If you still open the app by **raw IP** in the browser, add your IP to Django and CORS, then redeploy:
+
+```bash
+export DEPLOY_EXTRA_ALLOWED_HOSTS=72.62.175.219
+export DEPLOY_CORS_EXTRA_ORIGINS=http://72.62.175.219:3007
+./deploy.sh dev-link.cloud
+```
+
+You can also set `export DEPLOY_PUBLIC_HOST=dev-link.cloud` and run `./deploy.sh` with no arguments.
+
+Logs and PID files: `logs/`, `.deploy/`.
+
 ## Assessment deliverables
 
 - Host the API and SPA; point the SPA at the API.
