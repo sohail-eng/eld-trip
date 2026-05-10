@@ -2,14 +2,13 @@
 # One-shot deploy for Ubuntu VPS: Django (gunicorn) on :8007, static SPA on :3007
 #
 # Usage:
-#   ./deploy.sh https://dev-link.cloud/   # browser + API use this host (CORS, VITE_API_URL, ALLOWED_HOSTS)
-#   ./deploy.sh dev-link.cloud
-#   ./deploy.sh                           # uses $DEPLOY_PUBLIC_HOST, else first LAN IP
-#   export DEPLOY_PUBLIC_HOST=dev-link.cloud && ./deploy.sh
-# Optional (same machine, access by IP too — different browser Origin):
-#   export DEPLOY_EXTRA_ALLOWED_HOSTS=72.62.175.219
-#   export DEPLOY_CORS_EXTRA_ORIGINS=http://72.62.175.219:3007
-#   ./deploy.sh dev-link.cloud
+#   ./deploy.sh                           # defaults: browser/API host = dev-link.cloud (see below)
+#   ./deploy.sh https://dev-link.cloud/
+#   export DEPLOY_BROWSER_HOST=my.net && ./deploy.sh   # override public hostname
+#   export DEPLOY_PUBLIC_HOST=72.62.175.219 && ./deploy.sh   # add VPS IP to ALLOWED_HOSTS + CORS
+# Optional extras:
+#   export DEPLOY_EXTRA_ALLOWED_HOSTS=...
+#   export DEPLOY_CORS_EXTRA_ORIGINS=http://old-host:3007
 #   ./deploy.sh stop
 #   ./deploy.sh --install-deps
 #
@@ -28,6 +27,8 @@ normalize_host() {
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_PORT=8007
 FRONTEND_PORT=3007
+# Hostname browsers use (SPA + API URLs). MUST match the site you open (fixes CORS vs IP mismatch).
+DEPLOY_BROWSER_HOST="${DEPLOY_BROWSER_HOST:-dev-link.cloud}"
 DEPLOY_DIR="$ROOT/.deploy"
 LOG_DIR="$ROOT/logs"
 mkdir -p "$DEPLOY_DIR" "$LOG_DIR"
@@ -89,21 +90,25 @@ if [[ "${1:-}" == "--install-deps" ]]; then
   exit 0
 fi
 
-PUBLIC_HOST="${1:-${DEPLOY_PUBLIC_HOST:-}}"
-if [[ -n "$PUBLIC_HOST" ]]; then
-  PUBLIC_HOST="$(normalize_host "$PUBLIC_HOST")"
+# Optional: extra host for Django ALLOWED_HOSTS / CORS (e.g. VPS IP when DNS points at it)
+SERVER_HOST="${1:-${DEPLOY_PUBLIC_HOST:-}}"
+if [[ -n "$SERVER_HOST" ]]; then
+  SERVER_HOST="$(normalize_host "$SERVER_HOST")"
 fi
-if [[ -z "$PUBLIC_HOST" ]]; then
-  PUBLIC_HOST="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+if [[ -z "$SERVER_HOST" ]]; then
+  SERVER_HOST="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
 fi
-if [[ -z "$PUBLIC_HOST" ]]; then
-  PUBLIC_HOST="127.0.0.1"
+if [[ -z "$SERVER_HOST" ]]; then
+  SERVER_HOST="127.0.0.1"
 fi
+
+BROWSER_HOST="$(normalize_host "$DEPLOY_BROWSER_HOST")"
 
 require_cmd python3
 require_cmd npm
 
-echo "==> Public host for API/CORS: $PUBLIC_HOST (pass another as arg if wrong)"
+echo "==> Browser hostname (CORS + VITE_API_URL): $BROWSER_HOST"
+echo "==> Also allowing server host: $SERVER_HOST (ALLOWED_HOSTS + CORS)"
 echo "==> Backend http://0.0.0.0:$BACKEND_PORT  |  Frontend http://0.0.0.0:$FRONTEND_PORT"
 
 # --- Backend ---
@@ -116,12 +121,13 @@ source "$ROOT/backend/.venv/bin/activate"
 pip install -q -r "$ROOT/backend/requirements.txt"
 export DJANGO_SECRET_KEY="${DJANGO_SECRET_KEY:-$(openssl rand -hex 32)}"
 export DJANGO_DEBUG="${DJANGO_DEBUG:-false}"
-export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,${PUBLIC_HOST}"
+export DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1,${BROWSER_HOST},${SERVER_HOST}"
 if [[ -n "${DEPLOY_EXTRA_ALLOWED_HOSTS:-}" ]]; then
   export DJANGO_ALLOWED_HOSTS="${DJANGO_ALLOWED_HOSTS},${DEPLOY_EXTRA_ALLOWED_HOSTS}"
 fi
 
-CORS_ALLOWED_ORIGINS="http://${PUBLIC_HOST}:${FRONTEND_PORT},http://127.0.0.1:${FRONTEND_PORT},http://localhost:${FRONTEND_PORT}"
+# Origin must match the URL in the address bar (e.g. http://dev-link.cloud:3007 — not raw IP).
+CORS_ALLOWED_ORIGINS="http://${BROWSER_HOST}:${FRONTEND_PORT},http://${SERVER_HOST}:${FRONTEND_PORT},http://127.0.0.1:${FRONTEND_PORT},http://localhost:${FRONTEND_PORT}"
 if [[ -n "${DEPLOY_CORS_EXTRA_ORIGINS:-}" ]]; then
   CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS},${DEPLOY_CORS_EXTRA_ORIGINS}"
 fi
@@ -143,12 +149,12 @@ nohup gunicorn config.wsgi:application \
   >"$LOG_DIR/backend-stdout.log" 2>&1 &
 echo $! >"$DEPLOY_DIR/backend.pid"
 
-# --- Frontend ---
-echo "==> Building frontend (VITE_API_URL=http://${PUBLIC_HOST}:${BACKEND_PORT})..."
+# --- Frontend --- (API URL must be the same host users type in the browser, usually the domain)
+echo "==> Building frontend (VITE_API_URL=http://${BROWSER_HOST}:${BACKEND_PORT})..."
 (
   cd "$ROOT/frontend"
   npm ci --silent 2>/dev/null || npm install --silent
-  VITE_API_URL="http://${PUBLIC_HOST}:${BACKEND_PORT}" npm run build
+  VITE_API_URL="http://${BROWSER_HOST}:${BACKEND_PORT}" npm run build
 )
 
 echo "==> Starting static server on :$FRONTEND_PORT..."
@@ -171,9 +177,10 @@ fi
 
 echo ""
 echo "Done. Open in browser:"
-echo "  http://${PUBLIC_HOST}:${FRONTEND_PORT}"
-echo "API health:"
-echo "  curl -s http://${PUBLIC_HOST}:${BACKEND_PORT}/api/health/"
+echo "  http://${BROWSER_HOST}:${FRONTEND_PORT}"
+echo "API (for curl / tools):"
+echo "  curl -s http://${BROWSER_HOST}:${BACKEND_PORT}/api/health/"
+echo "  curl -s http://${SERVER_HOST}:${BACKEND_PORT}/api/health/"
 echo "Stop:"
 echo "  $ROOT/deploy.sh stop"
 echo "Logs: $LOG_DIR"
