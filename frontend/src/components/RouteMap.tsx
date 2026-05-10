@@ -4,9 +4,9 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { TripPlanResponse, Waypoint } from '../types'
 
-const lime = '#34d399'
-const amber = '#fbbf24'
-const rose = '#fb7185'
+const lime = '#f59e0b'
+const amber = '#ea580c'
+const rose = '#b45309'
 
 function iconForWaypoint(wp: Waypoint) {
   const color = wp.key === 'current' ? lime : wp.key === 'pickup' ? amber : rose
@@ -60,7 +60,7 @@ export function RouteMap({ data }: { data: TripPlanResponse | null }) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <FitBounds coords={coords} />
-        <Polyline positions={latlngs} pathOptions={{ color: '#38bdf8', weight: 5, opacity: 0.92 }} />
+        <Polyline positions={latlngs} pathOptions={{ color: '#ea580c', weight: 5, opacity: 0.92 }} />
         {data.waypoints.map((wp) => (
           <Marker key={wp.key} position={[wp.lat, wp.lon]} icon={iconForWaypoint(wp)}>
             <Popup>
@@ -81,7 +81,7 @@ export function RouteMap({ data }: { data: TripPlanResponse | null }) {
                   display:flex;align-items:center;justify-content:center;
                   width:22px;height:22px;border-radius:8px;
                   background:#1e293b;color:#e2e8f0;font-size:10px;font-weight:700;
-                  border:1px solid #38bdf8;
+                  border:1px solid #f59e0b;
                 ">S</span>`,
                 iconSize: [22, 22],
                 iconAnchor: [11, 11],

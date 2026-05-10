@@ -9,6 +9,7 @@ export async function planTrip(body: {
   dropoff_location: string
   cycle_used_hrs: number
   tz_offset_hours?: number
+  trip_start?: string
 }): Promise<TripPlanResponse> {
   const { data } = await axios.post<TripPlanResponse>(`${base}/api/trip/plan/`, body, {
     headers: { 'Content-Type': 'application/json' },
